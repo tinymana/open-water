@@ -129,7 +129,7 @@ export class Sky {
   /** per frame. w: weather, t: ms, dt real seconds */
   update(dt, t, lat, lon, w, off) {
     const R = this.r, sun = Sky.sunPos(t, lat, lon), moon = Sky.moonPos(t, lat, lon); U.uSun.value.copy(sun); U.uMoon.value.copy(moon);
-    const haze = .9 + (w.fog || 0) * 3 + w.rain * 2.5 + (w.temp > 24 ? .25 : 0) + (1 - Math.min(1, w.speed / 14)) * .5;
+    const haze = .9 + (w.fog || 0) * 3 + w.rain * 2.5 + (w.temp > 24 ? .25 : 0) + (1 - Math.min(1, w.speed / 14)) * .3;
     if (Math.abs(haze - this.haze) > .08) { this.haze = haze; this.hz.value = haze; this.pT.render(R, this.tT); this.pM.render(R, this.tM); this.lastS = null; }
     if (!this.lastS || this.lastS.distanceTo(sun) > .0012) { this.lastS = sun.clone(); this.pS.u.uS.value.copy(sun); this.pS.u.uE.value = this.sunE; this.pS.render(R, this.tS); const T = this.transJS(sun.y), H = this.transJS(sun.y + .018, 1.6); this.sunT = T; this.cu.uSunHigh.value.setRGB(H[0] * this.sunE, H[1] * this.sunE, H[2] * this.sunE); }
     const over = clamp((w.cloud - .62) / .38), dim = lerp(1, .05, over * over) * (1 - w.fog * .85) * (1 - w.rain * .6); this.dim = dim; const k = this.sunE * dim; U.uSunCol.value.setRGB(this.sunT[0] * k, this.sunT[1] * k, this.sunT[2] * k);

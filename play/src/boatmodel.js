@@ -68,7 +68,7 @@ if(uWin>.5){float d=9.;if(uWin<1.5){d=min(rr(vHU,vec2(.60,.80),vec2(.052,.030),.
     const t = new THREE.DataTexture(d, W, Hh, THREE.RedFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
   }
   hullGeo(H, side) { const g = surf(64, 22, (t, s) => { const p = H.pt(t, s); return [p[0], p[1], H.zoff + side * p[2]]; }, (u, v, q) => [u, v], side < 0); return g; }
-  transom(H, open) { return surf(14, 14, (a, s) => { const p = H.pt(0, s); return [p[0] - .0, p[1], H.zoff + (a * 2 - 1) * p[2]]; }, (u, v) => [.02, v], true); }
+  transom(H, open) { return surf(14, 14, (a, s) => { const p = H.pt(0, s); return [p[0] - .0, p[1], H.zoff + (a * 2 - 1) * p[2]]; }, (u, v) => [.02, v]); }
   buildMono() {
     const K = this.K, S = this.spec, ln = LINES[S.kind], L = S.loa, B = S.beam, H = this.H = this.loft(ln, L, B); const X = t => (t - .5) * L; const camber = .055 * B * .5;
     K.add('hull', this.hullGeo(H, 1), this.hullGeo(H, -1), this.transom(H));

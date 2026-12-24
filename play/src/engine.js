@@ -13,7 +13,7 @@ export const QUALITY = {
   medium: { noise3: 96, pano: 2048, cloudSteps: 60, tilesPerFrame: 1, segs: 384, rings: 0, msaa: 2, scale: 1, view: 1.2e5, lod: 1.5, maxLv: 8, shadow: 2048, refl: .4, trees: 1500, pr: 1 },
   high: { noise3: 128, pano: 4096, cloudSteps: 84, tilesPerFrame: 1, segs: 512, rings: 0, msaa: 4, scale: 1, view: 1.4e5, lod: 1.8, maxLv: 8, shadow: 4096, refl: .5, trees: 2600, pr: 1.5 },
   ultra: { noise3: 128, pano: 8192, cloudSteps: 110, tilesPerFrame: 1, segs: 640, rings: 0, msaa: 4, scale: 1, view: 1.6e5, lod: 2.3, maxLv: 8, shadow: 4096, refl: .75, trees: 4200, pr: 2 },
-  test: { noise3: 64, pano: 4096, cloudSteps: 72, tilesPerFrame: 0, segs: 320, rings: 0, msaa: 4, scale: 1, view: 1.0e5, lod: 1.6, maxLv: 8, shadow: 2048, refl: .5, trees: 1500, pr: 1 },
+  test: { noise3: 64, pano: 2048, cloudSteps: 60, tilesPerFrame: 0, segs: 320, rings: 0, msaa: 4, scale: 1, view: 1.0e5, lod: 1.6, maxLv: 8, shadow: 2048, refl: .5, trees: 1500, pr: 1 },
 };
 export class Engine {
   constructor(canvas, qn = 'high') {
