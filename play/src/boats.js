@@ -19,7 +19,7 @@ export const BOATS = [
 ];
 export const boatById = id => BOATS.find(b => b.id === id);
 export const HULLS = [['Salt white', '#eef0ee'], ['Midnight', '#0f1d33'], ['Harbor blue', '#24517c'], ['Racing green', '#12382c'], ['Signal red', '#8e1f1e'], ['Sand', '#cdbf9f'], ['Graphite', '#2b2e31'], ['Seafoam', '#8fb9ac']];
-export const SAILS = [['Natural cream', '#efe9da'], ['White', '#f5f6f5'], ['Tanbark', '#97432b'], ['Carbon grey', '#4a4c4e'], ['Sky', '#a9c8da']];
+export const SAILS = [['Natural cream', '#f1ede2'], ['White', '#f5f6f5'], ['Tanbark', '#97432b'], ['Carbon grey', '#4a4c4e'], ['Sky', '#a9c8da']];
 export const DECKS = [['Teak', '#a9794e'], ['Weathered teak', '#a39a8c'], ['Pale grey', '#c9ccca'], ['Dark walnut', '#5b3a25']];
 export const INTERIORS = [['Original', 0, 0], ['Refreshed cushions and lighting', 2400, .05], ['Full refit in walnut and linen', 14000, .12]];
 export const UPGRADES = [

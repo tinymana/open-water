@@ -9,11 +9,11 @@ import { BoatModel } from './boatmodel.js';
 import { RAD, KN, clamp, lerp, smooth, origin, toX, toZ, toLat, toLon, noise1 } from './geo.js';
 
 export const QUALITY = {
-  low: { noise3: 64, pano: 2048, cloudSteps: 34, tilesPerFrame: 1, segs: 256, rings: 0, msaa: 0, scale: .8, view: 9e4, lod: 1.25, maxLv: 8, shadow: 1024, refl: 0, trees: 700, pr: 1 },
-  medium: { noise3: 96, pano: 2048, cloudSteps: 44, tilesPerFrame: 1, segs: 384, rings: 0, msaa: 2, scale: 1, view: 1.2e5, lod: 1.5, maxLv: 8, shadow: 2048, refl: .4, trees: 1500, pr: 1 },
-  high: { noise3: 128, pano: 4096, cloudSteps: 56, tilesPerFrame: 1, segs: 512, rings: 0, msaa: 4, scale: 1, view: 1.4e5, lod: 1.8, maxLv: 8, shadow: 4096, refl: .5, trees: 2600, pr: 1.5 },
-  ultra: { noise3: 128, pano: 8192, cloudSteps: 80, tilesPerFrame: 1, segs: 640, rings: 0, msaa: 4, scale: 1, view: 1.6e5, lod: 2.3, maxLv: 8, shadow: 4096, refl: .75, trees: 4200, pr: 2 },
-  test: { noise3: 64, pano: 1024, cloudSteps: 40, tilesPerFrame: 4, segs: 320, rings: 0, msaa: 4, scale: 1, view: 1.0e5, lod: 1.6, maxLv: 8, shadow: 2048, refl: .5, trees: 1500, pr: 1 },
+  low: { noise3: 64, pano: 2048, cloudSteps: 48, tilesPerFrame: 1, segs: 256, rings: 0, msaa: 0, scale: .8, view: 9e4, lod: 1.25, maxLv: 8, shadow: 1024, refl: 0, trees: 700, pr: 1 },
+  medium: { noise3: 96, pano: 2048, cloudSteps: 60, tilesPerFrame: 1, segs: 384, rings: 0, msaa: 2, scale: 1, view: 1.2e5, lod: 1.5, maxLv: 8, shadow: 2048, refl: .4, trees: 1500, pr: 1 },
+  high: { noise3: 128, pano: 4096, cloudSteps: 84, tilesPerFrame: 1, segs: 512, rings: 0, msaa: 4, scale: 1, view: 1.4e5, lod: 1.8, maxLv: 8, shadow: 4096, refl: .5, trees: 2600, pr: 1.5 },
+  ultra: { noise3: 128, pano: 8192, cloudSteps: 110, tilesPerFrame: 1, segs: 640, rings: 0, msaa: 4, scale: 1, view: 1.6e5, lod: 2.3, maxLv: 8, shadow: 4096, refl: .75, trees: 4200, pr: 2 },
+  test: { noise3: 64, pano: 4096, cloudSteps: 72, tilesPerFrame: 0, segs: 320, rings: 0, msaa: 4, scale: 1, view: 1.0e5, lod: 1.6, maxLv: 8, shadow: 2048, refl: .5, trees: 1500, pr: 1 },
 };
 export class Engine {
   constructor(canvas, qn = 'high') {
@@ -27,7 +27,7 @@ export class Engine {
     origin.listeners.push((dx, dz) => { this.offX += dx; this.offZ += dz; this.cam.position.x -= dx; this.cam.position.z -= dz; }); this.size();
   }
   size() { const w = Math.max(2, this.canvas.clientWidth || innerWidth), h = Math.max(2, this.canvas.clientHeight || innerHeight), p = Math.min(devicePixelRatio || 1, this.q.pr) * (this.dyn || 1) * this.q.scale; const W = Math.round(w * p), H = Math.round(h * p); if (this.W === W && this.H === H) return; this.W = W; this.H = H; this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.post.size(W, H); if (this.q.refl) { this.refl?.dispose(); this.refl = rt(Math.round(W * this.q.refl), Math.round(H * this.q.refl), { depthBuffer: true, samples: 0 }); this.ocean.u.uRefl.value = this.refl.texture; } this.ocean.u.uRes.value.set(W, H); }
-  setBoat(spec, look, o) { this.boat?.dispose(); this.boat = new BoatModel(spec, look, o); this.boatG.add(this.boat.group); this.boat.group.rotation.order = 'YZX'; const s = this.sun.shadow.camera, R = Math.max(spec.loa * .78, spec.mast * .62) + 1; s.left = s.bottom = -R; s.right = s.top = R; s.near = 1; s.far = R * 4 + 40; s.updateProjectionMatrix(); this.shR = R; return this.boat; }
+  setBoat(spec, look, o) { this.boat?.dispose(); this.boat = new BoatModel(spec, look, o); this.boatG.add(this.boat.group); this.ocean.u.uHullT.value = this.boat.footprint(); this.boat.group.rotation.order = 'YZX'; const s = this.sun.shadow.camera, R = Math.max(spec.loa * .78, spec.mast * .62) + 1; s.left = s.bottom = -R; s.right = s.top = R; s.near = 1; s.far = R * 4 + 40; s.updateProjectionMatrix(); this.shR = R; return this.boat; }
   /** fetch wind shelter: how open the water is upwind (0 calm lee .. 1 open sea) */
   shelterAt(lat, lon, dir) { let best = 0; for (const o of [-35, 0, 35]) { const a = (dir + o) * RAD, s = Math.sin(a), c = Math.cos(a), cl = Math.cos(lat * RAD); let f = 40000; for (let d = 200; d < 40000; d *= 1.35) { if (world.raw(lat + c * d / 111195, lon + s * d / 111195 / cl) > .5) { f = d; break; } } best += Math.pow(clamp(f / 34000), .42) * (o ? .28 : .44); } return clamp(best, .1, 1); }
   jump() { this.sky.reset(); this.jumped = true; }
@@ -54,8 +54,9 @@ export class Engine {
     // light
     const su = U.uSun.value, day = su.y > -.012, d = day ? su : U.uMoon.value, col = day ? U.uSunCol.value : U.uMoonCol.value, m = Math.max(col.r, col.g, col.b, 1e-6); this.sun.color.setRGB(col.r / m, col.g / m, col.b / m); this.sun.intensity = m; const R = this.shR; this.sun.target.position.set(x, this.heave + b.spec.mast * .36, z); this.sun.position.copy(this.sun.target.position).addScaledVector(new THREE.Vector3(d.x, Math.max(d.y, .03), d.z).normalize(), R * 2 + 18); this.sun.target.updateMatrixWorld();
     this.scene.environmentIntensity = 1;
+    if (S.noDraw) { this.jumped = false; return; }
     if (this.refl) this.mirror(S.waterH); else this.ocean.u.uReflOn.value = 0;
-    r.setRenderTarget(this.post.main); r.setClearColor(0, 1); r.clear(); r.render(this.scene, c); this.post.pF.u.uRainL.value = S.camWet ? w.rain : 0; this.post.finish(this.sky.exposure * (S.expBias || 1), this.sec); this.jumped = false;
+    r.setRenderTarget(this.post.main); r.setClearColor(0, 1); r.clear(); r.render(this.scene, c); this.post.pF.u.uRainL.value = S.camWet ? w.rain : 0; this.post.finish(this.sky.exposure * (S.expBias || 1), this.sec, null, this.sky.wb); this.jumped = false;
   }
   mirror(y0) {
     const r = this.r, c = this.cam, v = this.rcam, p = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld), f = new THREE.Vector3(0, 0, -1).applyQuaternion(c.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(c.quaternion); y0 = clamp(y0, -2, 2) * smooth(60, 10, p.y) || 0; if (p.y - y0 < .1) { this.ocean.u.uReflOn.value = 0; return; }

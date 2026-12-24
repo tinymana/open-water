@@ -7,12 +7,12 @@ import { U } from './sky.js';
 import { clamp, lerp, smooth, RAD, RNG, KN } from './geo.js';
 
 const LINES = {
-  classicfg: { b: t => Math.pow(Math.sin(Math.PI * clamp(.16 + t * .84, 0, 1)), .62) * lerp(1, .96, t), st: .62, rake: .12, count: .05, d: .42, f0: .98, f1: 1.22, ez: .92, ey: 1.25, roof: [.30, .70, .60, .40], wc: .46, cp: [.06, .30] },
-  wood: { b: t => Math.pow(Math.sin(Math.PI * clamp(.10 + t * .9, 0, 1)), .72), st: .46, rake: .20, count: .17, d: .62, f0: .92, f1: 1.28, ez: 1.12, ey: 1.5, roof: [.33, .66, .52, .34], wc: .42, cp: [.10, .33] },
-  modern: { b: t => t < .42 ? lerp(.9, 1, Math.sin(t / .42 * Math.PI / 2)) : Math.pow(Math.cos((t - .42) / .58 * Math.PI / 2), .74), st: .9, rake: .025, count: 0, d: .44, f0: 1.16, f1: 1.36, ez: .72, ey: 1.12, roof: [.34, .74, .66, .36], wc: .58, cp: [.03, .34] },
-  race: { b: t => t < .4 ? lerp(.95, 1, t / .4) : Math.pow(Math.cos((t - .4) / .6 * Math.PI / 2), .78), st: .95, rake: 0, count: 0, d: .30, f0: 1.02, f1: 1.16, ez: .7, ey: 1.05, roof: [.42, .66, .46, .28], wc: .62, cp: [.0, .42] },
-  exped: { b: t => t < .4 ? lerp(.82, 1, Math.sin(t / .4 * Math.PI / 2)) : Math.pow(Math.cos((t - .4) / .6 * Math.PI / 2), .72), st: .82, rake: .07, count: 0, d: .56, f0: 1.32, f1: 1.62, ez: .8, ey: 1.15, roof: [.32, .72, .62, .52], wc: .5, cp: [.05, .32] },
-  cathull: { b: t => t < .35 ? lerp(.82, 1, t / .35) : Math.pow(Math.cos((t - .35) / .65 * Math.PI / 2), .8), st: .8, rake: .0, count: 0, d: .55, f0: 1.42, f1: 1.62, ez: .62, ey: 1.0 },
+  classicfg: { b: t => Math.pow(Math.max(0, Math.sin(Math.PI * clamp(.16 + t * .84, 0, 1))), .62) * lerp(1, .96, t), st: .62, rake: .12, count: .05, d: .42, f0: .98, f1: 1.22, ez: .92, ey: 1.25, roof: [.30, .70, .60, .40], wc: .46, cp: [.06, .30] },
+  wood: { b: t => Math.pow(Math.max(0, Math.sin(Math.PI * clamp(.10 + t * .9, 0, 1))), .72), st: .46, rake: .20, count: .17, d: .62, f0: .92, f1: 1.28, ez: 1.12, ey: 1.5, roof: [.33, .66, .52, .34], wc: .42, cp: [.10, .33] },
+  modern: { b: t => t < .42 ? lerp(.9, 1, Math.sin(t / .42 * Math.PI / 2)) : Math.pow(Math.max(0, Math.cos((t - .42) / .58 * Math.PI / 2)), .74), st: .9, rake: .025, count: 0, d: .44, f0: 1.16, f1: 1.36, ez: .72, ey: 1.12, roof: [.34, .74, .66, .36], wc: .58, cp: [.03, .34] },
+  race: { b: t => t < .4 ? lerp(.95, 1, t / .4) : Math.pow(Math.max(0, Math.cos((t - .4) / .6 * Math.PI / 2)), .78), st: .95, rake: 0, count: 0, d: .30, f0: 1.02, f1: 1.16, ez: .7, ey: 1.05, roof: [.42, .66, .46, .28], wc: .62, cp: [.0, .42] },
+  exped: { b: t => t < .4 ? lerp(.82, 1, Math.sin(t / .4 * Math.PI / 2)) : Math.pow(Math.max(0, Math.cos((t - .4) / .6 * Math.PI / 2)), .72), st: .82, rake: .07, count: 0, d: .56, f0: 1.32, f1: 1.62, ez: .8, ey: 1.15, roof: [.32, .72, .62, .52], wc: .5, cp: [.05, .32] },
+  cathull: { b: t => t < .35 ? lerp(.82, 1, t / .35) : Math.pow(Math.max(0, Math.cos((t - .35) / .65 * Math.PI / 2)), .8), st: .8, rake: .0, count: 0, d: .55, f0: 1.42, f1: 1.62, ez: .62, ey: 1.0 },
 };
 const M_ = {};
 function sharedMats() {
@@ -39,7 +39,7 @@ function sailTex(kind, color) {
 
 export class BoatModel {
   constructor(spec, look = {}, o = {}) {
-    this.spec = spec; this.look = { hull: '#eef0ee', sail: '#efe9da', deck: '#a9794e', name: spec.name, trim: '#1c3350', ...look }; this.group = new THREE.Group(); this.body = new THREE.Group(); this.group.add(this.body); this.o = o; this.t = 0; const S = sharedMats(); this.S = S; const K = this.K = new Kit(); const cat = spec.kind === 'cat', L = this.L = spec.loa;
+    this.spec = spec; this.look = { hull: '#eef0ee', sail: '#f1ede2', deck: '#a9794e', name: spec.name, trim: '#1c3350', ...look }; this.group = new THREE.Group(); this.body = new THREE.Group(); this.group.add(this.body); this.o = o; this.t = 0; const S = sharedMats(); this.S = S; const K = this.K = new Kit(); const cat = spec.kind === 'cat', L = this.L = spec.loa;
     const tk = teak(this.look.deck), wood = spec.kind === 'wood';
     this.mats = {
       ...S, teak: std({ map: tk.map, bumpMap: tk.bump, bumpScale: .9, roughness: .74 }, { key: 'teak', rough: 'roughnessFactor*=1.-.45*uWet;', color: 'diffuseColor.rgb*=1.-.3*uWet;' }), wood: phys({ map: varnish(wood ? '#8a4a1f' : '#6d3a1b'), roughness: .32, clearcoat: .8, clearcoatRoughness: .12 }), cushion: std({ color: wood ? 0x8a2f2a : 0x9c968a, roughness: .95, bumpMap: cloth(), bumpScale: .5 }), trim: std({ color: this.look.trim, roughness: .85, bumpMap: cloth(), bumpScale: .4 }), hull: this.hullMat(), name: null
@@ -61,6 +61,11 @@ if(uWin>.5){float d=9.;if(uWin<1.5){d=min(rr(vHU,vec2(.60,.80),vec2(.052,.030),.
     const dep = t => D * Math.pow(Math.sin(Math.PI * clamp(.06 + t * .9, 0, 1)), .8) * (t > .9 ? lerp(1, .55, (t - .9) / .1) : 1) + .015 - ln.count * .55 * smooth(.3, 0, t);
     const pt = (t, s) => { const b = Math.max(.012, ln.b(t)) * B / 2, th = s * Math.PI / 2, bow = smooth(.55, 1, t), ez = lerp(ln.ez, 1.45, bow), ey = lerp(ln.ey, 1.35, bow), d = dep(t), h = f(t); const z = b * Math.pow(Math.sin(th), ez), y = -d + (d + h) * (1 - Math.pow(Math.max(0, Math.cos(th)), ey)); const k = (y + d) / (d + h); const x = (t - .5) * L - ln.rake * L * (1 - k) * bow * bow * 1.0 - (-ln.count * L) * (1 - k) * smooth(.35, 0, t); return [x, y, z]; };
     return { pt, f, b: t => Math.max(.012, ln.b(t)) * B / 2, dep, B, L, zoff };
+  }
+  /** half-beam as a function of (x, y): the ocean uses it to keep water out of the hull exactly */
+  footprint() {
+    const W = 64, Hh = 32, d = new Float32Array(W * Hh), H = this.H, y0 = -.9, y1 = 1.7; for (let i = 0; i < W; i++) { const xT = (i + .5) / W; for (let j = 0; j < Hh; j++) { const y = lerp(y0, y1, (j + .5) / Hh); let best = -1; for (let q = 0; q < 2; q++) { let t = xT; for (let it = 0; it < 5; it++) { let lo = 0, hi = 1; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (H.pt(t, m)[1] < y) lo = m; else hi = m; } const p = H.pt(t, lo); t = clamp(t + (xT - .5 - p[0] / H.L), 0, 1); if (it === 4) best = y < -H.dep(t) ? -1 : p[2]; } } d[j * W + i] = best; } }
+    const t = new THREE.DataTexture(d, W, Hh, THREE.RedFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
   }
   hullGeo(H, side) { const g = surf(64, 22, (t, s) => { const p = H.pt(t, s); return [p[0], p[1], H.zoff + side * p[2]]; }, (u, v, q) => [u, v], side < 0); return g; }
   transom(H, open) { return surf(14, 14, (a, s) => { const p = H.pt(0, s); return [p[0] - .0, p[1], H.zoff + (a * 2 - 1) * p[2]]; }, (u, v) => [.02, v], true); }
