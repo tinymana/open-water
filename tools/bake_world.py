@@ -82,7 +82,8 @@ def ocean_depth(dcoast,box,W,H,mpp,shelf):
         if i==0:
             out=edt(~m)*mpp if m.any() else None
             t=dcoast/np.maximum(dcoast+out,1); shelfd=l*t**1.7
-            depth=np.where(m,depth,np.minimum(np.maximum(np.minimum(depth,shelfd*1.4),shelfd*.55),l))
+            near_=np.minimum(depth,shelf.get('floor',0))   # wide island shelves stay deep in the sounds between islands
+            depth=np.where(m,depth,np.minimum(np.maximum(np.maximum(np.minimum(depth,shelfd*1.4),near_),shelfd*.55),l))
         if i+1<len(seq):
             o2=edt(~masks[seq[i+1]].astype(bool))*mpp
             t=inn/np.maximum(inn+o2,1); d=l+(seq[i+1]-l)*t
@@ -199,6 +200,13 @@ def bake_region(R):
     index['regions'].append(dict(id=R['id'],name=R['name'],box=R['box'],w=xs,h=ys,biome=R['biome'],climate=R['climate'],tz=R['tz'],ports=ports,pois=[dict(name=p[0],lat=p[1],lon=p[2],kind=p[3],text=p[4]) for p in R['pois']],blurb=R['blurb'],peaks=[p[:3] for p in R['peaks']]))
     print('  fine tiles',fine)
     v=np.clip(Z[::max(1,h1//900),::max(1,h1//900)],-200,2500); im=np.zeros(v.shape+(3,),'u1'); im[...,0]=np.where(v<0,200+v/2,40); im[...,1]=np.where(v<0,160+v/2,90+v/18); im[...,2]=np.where(v<0,90,70+v/14); cv2.imwrite(f'/tmp/{R["id"]}.png',im)
+ONLY=sys.argv[3].split(',') if len(sys.argv)>3 else None   # optional: rebake just these regions into an existing world folder
+if ONLY:
+    old=json.load(open(OUT+'/index.json')); index['tiles']=old['tiles']; done={}
+    for R in REGIONS:
+        if R['id'] in ONLY: index['regions']=[]; bake_region(R); done[R['id']]=index['regions'][0]
+    ids=[r['id'] for r in old['regions']]; index['regions']=[done.get(i) or next(r for r in old['regions'] if r['id']==i) for i in ids]
+    json.dump(index,open(OUT+'/index.json','w'),separators=(',',':')); sys.exit()
 for R in REGIONS: bake_region(R)
 # --- global sheet, 1/8 degree
 box=(-180,-90,180,90); S=3
