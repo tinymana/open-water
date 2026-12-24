@@ -59,11 +59,11 @@ export const world = {
 };
 
 export const BIOME = {
-  chaparral: { grass: '#8d7b4c', shrub: '#4a5230', forest: '#39431f', rock: '#84745f', dirt: '#93795a', sand: '#c6ae86', veg: .42, trop: .12, trees: [['shrub', .72], ['oak', .2], ['palm', .03]] },
-  tropic: { grass: '#5c7d33', shrub: '#3b6226', forest: '#2b4f1e', rock: '#77716a', dirt: '#84684a', sand: '#e9dcc0', veg: .86, trop: 1, trees: [['broad', .62], ['palm', .2], ['shrub', .18]] },
-  volcanic: { grass: '#6b7f3a', shrub: '#41602b', forest: '#2c4c22', rock: '#5a4a42', dirt: '#8a5638', sand: '#d9c7a2', veg: .66, trop: .8, trees: [['broad', .5], ['palm', .25], ['shrub', .25]] },
-  riviera: { grass: '#7a8148', shrub: '#4a5a2f', forest: '#33451f', rock: '#9c958a', dirt: '#8f7a5d', sand: '#b9ab92', veg: .74, trop: .35, trees: [['broad', .38], ['pine', .26], ['cypress', .14], ['shrub', .22]] },
-  temperate: { grass: '#6e7a45', shrub: '#4b5a33', forest: '#34452a', rock: '#7d776e', dirt: '#7d6a50', sand: '#bfae8c', veg: .6, trop: .1, trees: [['broad', .6], ['shrub', .4]] }
+  chaparral: { grass: '#94824f', shrub: '#4f5634', forest: '#3c4524', rock: '#84745f', dirt: '#93795a', sand: '#c6ae86', veg: .42, trop: .12, trees: [['shrub', .72], ['oak', .2], ['palm', .03]] },
+  tropic: { grass: '#616c3d', shrub: '#40532f', forest: '#2f4223', rock: '#77716a', dirt: '#84684a', sand: '#e9dcc0', veg: .86, trop: 1, trees: [['broad', .62], ['palm', .2], ['shrub', .18]] },
+  volcanic: { grass: '#6f7443', shrub: '#465531', forest: '#304325', rock: '#5a4a42', dirt: '#8a5638', sand: '#d9c7a2', veg: .66, trop: .8, trees: [['broad', .5], ['palm', .25], ['shrub', .25]] },
+  riviera: { grass: '#7d7a50', shrub: '#4e5637', forest: '#394128', rock: '#9c958a', dirt: '#8f7a5d', sand: '#b9ab92', veg: .74, trop: .35, trees: [['broad', .38], ['pine', .26], ['cypress', .14], ['shrub', .22]] },
+  temperate: { grass: '#6f7449', shrub: '#4b5a33', forest: '#34452a', rock: '#7d776e', dirt: '#7d6a50', sand: '#bfae8c', veg: .6, trop: .1, trees: [['broad', .6], ['shrub', .4]] }
 };
 export const biomeAt = (lat, lon) => { const r = world.regionAt(lat, lon, .5); return r ? r.biome : Math.abs(lat) < 23 ? 'tropic' : 'temperate'; };
 
@@ -78,10 +78,10 @@ float cover=a.r*.5+b.g*.3+c.r*.2;float veg=smoothstep(.62-uVeg*.42,.80-uVeg*.36,
 float rock=smoothstep(.30,.50,sl+(b.r-.5)*.24+(c.g-.5)*.16);
 vec3 soil=mix(cDirt,cGrass,smoothstep(.36,.62,b.r*.5+c.r*.5));soil*=.78+.44*e.r;soil=mix(soil,soil*(.75+.5*f.r),near);
 // canopy: rounded crowns with dark gaps
-float cr=1.-e.b,cr2=1.-c.b;float crown=mix(smoothstep(.1,.85,cr2),smoothstep(.1,.9,cr),.55);vec3 can=mix(cForest,cShrub,smoothstep(.35,.7,b.g))*(.42+.9*crown)*(.8+.4*a.g);
-float bush=smoothstep(.40,.62,e.r*.55+(1.-e.b)*.45+(c.r-.5)*.7+(uVeg-.45)*.5);vec3 col=mix(soil,mix(cShrub,cForest,c.g)*(.55+.6*cr),bush*.75*smoothstep(2.,8.,h));col=mix(col,can,veg);
+float cr=1.-e.b,cr2=1.-c.b;float crown=mix(smoothstep(.0,.9,cr2),smoothstep(.0,.95,cr),.5)*(.7+.6*f.a);vec3 can=mix(cForest,cShrub,smoothstep(.35,.7,b.g))*(.42+.9*crown)*(.8+.4*a.g);
+float bush=smoothstep(.42,.60,e.r*.5+f.r*.32+e.a*.18+(c.r-.5)*.9+(uVeg-.45)*.45);vec3 col=mix(soil,mix(cShrub,cForest,c.g)*(.62+.5*e.a)*(.8+.4*f.g),bush*.82*smoothstep(2.,8.,h));col=mix(col,can,veg);
 vec3 rk=cRock*(.48+.62*r1.r+.38*(r2.r-.5));float str=N4(vec2(vW.y*.031+r1.g*.25,.3)).a;rk*=.76+.46*str;rk*=mix(1.,.62+.72*r3.r,near);rk=mix(rk,rk*vec3(1.07,.98,.88),a.g);rk*=mix(1.,.55+.6*(1.-r2.b),.5);col=mix(col,rk,rock);
-float beach=smoothstep(5.5,1.8,h+(b.r-.5)*4.)*smoothstep(.22,.08,sl);col=mix(col,cSand*(.86+.24*e.r+.08*f.r),beach);
+float beach=smoothstep(5.5,1.8,h+(b.r-.5)*4.)*smoothstep(.16,.05,sl)*smoothstep(.36,.56,texture(uNoise,g*2.).g+uMirror*0.+.08);col=mix(col,cSand*(.86+.24*e.r+.08*f.r),beach);
 float lowrock=smoothstep(4.5,1.2,h)*(1.-beach);col=mix(col,cRock*(.42+.4*r2.r),lowrock*.75);float wet=smoothstep(1.6+(c.r-.5)*1.4,.3,h);col*=1.-.55*wet;col*=1.-uWet*.28;col=pow(col,vec3(1.));
 // detail relief
 vec2 t=vec2(1./512.,0);vec2 q2=g*311.,q3=g*61.;vec2 dn=vec2(N4(q3-t.xy).r-N4(q3+t.xy).r,N4(q3-t.yx).r-N4(q3+t.yx).r)*1.7+vec2(N4(q2-t.xy).r-N4(q2+t.xy).r,N4(q2-t.yx).r-N4(q2+t.yx).r)*2.3*near;dn+=veg*vec2(N4(q2-t.xy*2.).b-N4(q2+t.xy*2.).b,N4(q2-t.yx*2.).b-N4(q2+t.yx*2.).b)*-.9*near;

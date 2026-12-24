@@ -30,6 +30,12 @@ export class Engine {
   setBoat(spec, look, o) { this.boat?.dispose(); this.boat = new BoatModel(spec, look, o); this.boatG.add(this.boat.group); this.ocean.u.uHullT.value = this.boat.footprint(); this.boat.group.rotation.order = 'YZX'; const s = this.sun.shadow.camera, R = Math.max(spec.loa * .78, spec.mast * .62) + 1; s.left = s.bottom = -R; s.right = s.top = R; s.near = 1; s.far = R * 4 + 40; s.updateProjectionMatrix(); this.shR = R; return this.boat; }
   /** fetch wind shelter: how open the water is upwind (0 calm lee .. 1 open sea) */
   shelterAt(lat, lon, dir) { let best = 0; for (const o of [-35, 0, 35]) { const a = (dir + o) * RAD, s = Math.sin(a), c = Math.cos(a), cl = Math.cos(lat * RAD); let f = 40000; for (let d = 200; d < 40000; d *= 1.35) { if (world.raw(lat + c * d / 111195, lon + s * d / 111195 / cl) > .5) { f = d; break; } } best += Math.pow(clamp(f / 34000), .42) * (o ? .28 : .44); } return clamp(best, .1, 1); }
+  /** build land, harbor and trees around a point before showing it */
+  async warm(S, onP) {
+    const c = this.cam.position; if (Math.abs(toX(S.lon)) > 3000 || Math.abs(toZ(S.lat)) > 3000) origin.set(S.lat, S.lon); c.set(toX(S.lon), 6, toZ(S.lat)); this.terrain.setBiome(biomeAt(S.lat, S.lon)); let max = 1, t0 = performance.now(); this.jumped = true;
+    for (let i = 0; i < 400; i++) { this.terrain.update(c, 45); const n = this.terrain.pending; max = Math.max(max, n); onP?.(1 - n / max); if (n === 0 && i > 3) break; if (performance.now() - t0 > 14000) break; await new Promise(r => setTimeout(r, 0)); }
+    for (const p of this.props) { p.sync?.(S.lat, S.lon, true); if (p.veg) for (let i = 0; i < 12; i++) { p.veg.update(.1, S, this); await new Promise(r => setTimeout(r, 0)); } } this.jump();
+  }
   jump() { this.sky.reset(); this.jumped = true; }
   /** S: {phys, lat, lon, t, w, shelter, warp} */
   frame(dt, S, camFn) {

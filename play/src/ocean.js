@@ -68,11 +68,11 @@ float cs=cloudShadow(p);vec3 sun=uSunCol*cs;
 // sun and moon glitter
 vec3 spec=vec3(0);{vec3 H=normalize(V+uSun);float ch=max(dot(N,H),.001),c2=ch*ch;float t2=(1.-c2)/c2;float D=exp(-t2/sig)/(PI_*sig*c2*c2);float Fh=.02+.98*pow(1.-max(dot(H,V),0.),5.);spec+=sun*min(Fh*D/(4.*max(cv,.06)),130.)*smoothstep(-.01,.03,uSun.y);H=normalize(V+uMoon);ch=max(dot(N,H),.001);c2=ch*ch;t2=(1.-c2)/c2;D=exp(-t2/sig)/(PI_*sig*c2*c2);spec+=uMoonCol*min(D*.02/(4.*max(cv,.06)),90.)*smoothstep(-.01,.05,uMoon.y);}
 // water body
-vec3 Ed=sun*max(uSun.y,0.)*.95+uAmb*.92+uMoonCol*max(uMoon.y,0.);vec3 Kd=mix(vec3(.42,.105,.085),vec3(.36,.052,.030),uTrop);vec3 deep=mix(vec3(.0030,.0125,.0205),vec3(.0022,.0155,.0330),uTrop);
+vec3 Ed=sun*max(uSun.y,0.)*.95+uAmb*.92+uMoonCol*max(uMoon.y,0.);vec3 Kd=mix(vec3(.50,.150,.150),vec3(.36,.052,.030),uTrop);vec3 deep=mix(vec3(.0030,.0125,.0205),vec3(.0022,.0155,.0330),uTrop);
 float wh=vH;float thin=clamp(wh*.55/(uWaveH*.5+.35)+.35,0.,1.);vec3 Ls=normalize(vec3(uSun.x,uSun.y*.5,uSun.z));float back=pow(max(dot(-V,normalize(Ls+N*.35)),0.),4.);vec3 sss=mix(vec3(.010,.085,.070),vec3(.006,.095,.105),uTrop)*(sun*back*thin*(.35+1.2*length(s))*1.5+uAmb*.05*thin*thin);
 vec3 body=deep*Ed+sss;
 if(dep<34.){vec3 T=refract(-V,N,.75);float d=max(dep+wh*.6,.0);float path=d*(1./max(uSun.y,.35)*.75+1./max(-T.y,.45));vec2 bp=p+T.xz/max(-T.y,.45)*d;float sand=n2(bp*.013)*.6+n2(bp*.061+.4)*.4;float reef=smoothstep(.52,.60,n2(bp*.0067+.17)*.65+n2(bp*.041)*.35)*smoothstep(1.2,3.5,d);float rk=smoothstep(.45,.6,n2(bp*.22));
-vec3 bA=mix(vec3(.46,.42,.32),vec3(.66,.62,.50),uTrop)*(.75+.5*sand);bA*=1.-.18*smoothstep(.45,.55,texture(uNoise,vec2(bp.x*.55+bp.y*.2,bp.y*.09)).a);bA=mix(bA,mix(vec3(.10,.105,.07),vec3(.17,.14,.09),rk),reef*.88);
+vec3 bA=mix(vec3(.34,.31,.23),vec3(.66,.62,.50),uTrop)*(.75+.5*sand);bA*=1.-.18*smoothstep(.45,.55,texture(uNoise,vec2(bp.x*.55+bp.y*.2,bp.y*.09)).a);bA=mix(bA,mix(vec3(.10,.105,.07),vec3(.17,.14,.09),rk),reef*.88);
 float ca=0.;if(d<9.){vec2 q=bp*.21;float t=uTime*.035;float c1=texture(uNoise,q+t).b,c3=texture(uNoise,q*1.31-t*1.2+.5).b;ca=pow(min(c1,c3),3.)*2.6*exp(-d*.22)*cs*smoothstep(.1,.4,uSun.y);}
 vec3 tr=exp(-Kd*path);vec3 bot=bA*.3183*(Ed+uSunCol*ca*max(uSun.y,0.)*1.4);body=bot*tr+body*(1.-tr*.92);}
 // foam
@@ -80,7 +80,7 @@ float fo=0.;float fn=texture(uNoise,p*.19+vec2(uTime*.004,0)).b*.30+texture(uNoi
 float f0=texture(uF0,p/uL0).r*mix(1.,.0,smoothstep(500.,1500.,dist));float crest=smoothstep(.62,.18,vFold)*vL0;float cap=f0*smoothstep(.38,.70,fbig+vH*.22/(uWaveH*.3+.3))+crest*.5;cap*=uFoamAmt;
 float farcap=smoothstep(500.,1300.,dist)*uFoamAmt*smoothstep(.735-.05*uFoamAmt,.80,texture(uNoise,p*.0062*vec2(1.,1.)+uTime*.003).g*.5+texture(uNoise,p*.021-uTime*.004).r*.5)*.5;
 fo=smoothstep(1.-clamp(cap,0.,1.),1.45-clamp(cap,0.,1.)*.75,fn+.32)*clamp(cap*2.2,0.,1.)+farcap;
-float wf=clamp(wk.b,0.,1.);float wfn=texture(uNoise,p*.41+vec2(0,uTime*.006)).b*.22+texture(uNoise,p*1.27).b*.24+texture(uNoise,p*.53+vec2(uTime*.01,.3)).a*.34+texture(uNoise,p*.17+.7).a*.22;float wf2=wf*wf*.55+wf*.33;float wd=texture(uNoise,p*2.3).a*.5+texture(uNoise,p*3.9).b*.5;fo=max(fo,smoothstep(.98-wf2,1.5-wf2*.9,wfn+.42)*clamp(wf*2.6,0.,1.)*(.55+.6*wd));body+=vec3(.012,.05,.052)*Ed*clamp(wk.a*.5+wf*.9,0.,1.)*.75;
+float wf=clamp(wk.b,0.,1.);float wfn=texture(uNoise,p*.41+vec2(0,uTime*.006)).b*.22+texture(uNoise,p*1.27).b*.24+texture(uNoise,p*.53+vec2(uTime*.01,.3)).a*.34+texture(uNoise,p*.17+.7).a*.22;float wf2=wf*wf*.62+wf*.42;float wd=texture(uNoise,p*2.3).a*.5+texture(uNoise,p*3.9).b*.5;fo=max(fo,smoothstep(.98-wf2,1.5-wf2*.9,wfn+.42)*clamp(wf*2.6,0.,1.)*(.55+.6*wd));body+=vec3(.012,.05,.052)*Ed*clamp(wk.a*.5+wf*.9,0.,1.)*.75;
 if(dep<3.2){float t=uTime*.32;float ph=dep*2.1+t+n2(p*.012)*5.;float sw=pow(.5+.5*sin(ph*2.),5.)*smoothstep(3.,.9,dep);float edge=smoothstep(.75+.35*sin(t*2.+n2(p*.008)*9.),.05,dep-vH*.35);float sf=clamp(edge*.95+sw*.62*clamp(uWaveH*.9+.15,0.,1.),0.,1.);fo=max(fo,smoothstep(1.-sf,1.4-sf*.8,fn+.36)*clamp(sf*1.7,0.,1.));}
 fo=clamp(fo,0.,1.);vec3 fcol=vec3(.86,.9,.92)*.3183*(sun*(max(dot(normalize(N+vec3(0,.6,0)),uSun),0.)*.85+.1*step(0.,uSun.y))+uAmb*.95+uMoonCol*max(uMoon.y,0.));
 vec3 col=body*(1.-F)+refl*F+spec;col=mix(col,fcol,fo*.94);

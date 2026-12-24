@@ -148,7 +148,7 @@ def bake_region(R):
     # flatten land behind ports for a town
     for q_ in ports:
         a=np.radians(q_['shore']); X=(lon-q_['lon'])*111320*cl-np.sin(a)*q_['off']*1.6; Y=(lat-q_['lat'])*111320-np.cos(a)*q_['off']*1.6
-        g=np.exp(-(X*X+Y*Y)/(2*260**2)); Z=np.where(Z>0,np.where(Z>4,Z*(1-g*.72)+4*g*.72,Z),Z)
+        g=np.exp(-(X*X+Y*Y)/(2*260**2)); tgt=3+np.minimum(np.maximum(sd1,0)*.07,18); Z=np.where(Z>tgt,Z*(1-g*.72)+tgt*g*.72,Z)
     def sample(lo0,la0,span,N):
         lo=np.linspace(lo0,lo0+span,N+1,dtype='f8'); la=np.linspace(la0+span,la0,N+1,dtype='f8')
         X,Y=np.meshgrid((lo-BB[0])/(BB[2]-BB[0])*w1-.5,(BB[3]-la)/(BB[3]-BB[1])*h1-.5)
