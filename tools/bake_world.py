@@ -128,7 +128,7 @@ def bake_region(R):
     for p in R['ports']:
         px=(p[2]-BB[0])/(BB[2]-BB[0])*w1; py=(BB[3]-p[1])/(BB[3]-BB[1])*h1
         r2=np.hypot(xx-px,yy-py)*mp; r2=np.where(lab==main,r2+np.abs(-sd1-130)*2,1e12); cy,cx=np.unravel_index(np.argmin(r2),r2.shape)
-        g=np.hypot(xx-cx,yy-cy)*mp; f=np.clip((1500-g)/500,0,1); want=np.minimum(5.5,np.maximum(-sd1-12,0)*.06)
+        g=np.hypot(xx-cx,yy-cy)*mp; f=np.clip((1500-g)/500,0,1); want=np.minimum(8.,np.maximum(-sd1-12,0)*.075)
         Z=np.where((sd1<0)&(f>0),np.minimum(Z,-want*f),Z)
     q=Z<-2.4; q=(q&(sd1<-75)).astype('u1')
     nl,lab=cv2.connectedComponents(q,connectivity=4); main=np.argmax(np.bincount(lab[lab>0])); 

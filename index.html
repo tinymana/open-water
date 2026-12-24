@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open Waters</title>
+<meta name="description" content="A 3D open-world sailing simulator in your browser. Real coastlines, real sailing physics, and a charter business to build. From Tiny Mana Studios.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a2036">
+<meta property="og:title" content="Open Waters"><meta property="og:description" content="Sail real coastlines or run a charter business, right in your browser."><meta property="og:image" content="assets/share.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png"><link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="hero">
+  <img src="assets/key-sunset.jpg" alt="A white sailing yacht heading for a harbor town at sunset, under the Open Waters logo" fetchpriority="high">
+  <div class="cta">
+    <h1>Cast off. Go anywhere.</h1>
+    <p>A sailing simulator with real coastlines, real wind and a charter business to build. It runs in your browser, with nothing to install.</p>
+    <p class="btns"><a class="btn go" href="play/">Play Open Waters</a><a class="btn" href="#sail">See how it sails</a></p>
+  </div>
+</header>
+
+<main>
+<section class="free">
+  <figure class="wide"><img src="assets/shot-riviera.jpg" alt="In-game view of a yacht sailing past a pastel Riviera town" loading="lazy"><figcaption>In-game: off Portofino on a summer afternoon</figcaption></figure>
+  <div class="txt">
+    <h2>Free sail, with no edges</h2>
+    <p>Pick a harbor, a boat, a season and an hour, then leave. There are no missions and no walls. Anchor in a cove overnight, look for landmarks, or point the bow at the horizon and cross an ocean.</p>
+    <p>Four cruising grounds are detailed down to the beaches. The rest of the planet’s coastline is there too, in broader strokes, so California to Hawaii is a passage you can really make.</p>
+  </div>
+  <ul class="waters">
+    <li><b>Southern California</b><span>Santa Barbara to San Diego and all eight Channel Islands</span></li>
+    <li><b>Virgin Islands</b><span>Trade winds and turquoise anchorages</span></li>
+    <li><b>Hawaii</b><span>Big channels between tall volcanoes</span></li>
+    <li><b>Italian Riviera</b><span>Portofino to the Cinque Terre</span></li>
+  </ul>
+</section>
+
+<section class="sailing" id="sail">
+  <div class="txt">
+    <h2>She sails like a sailboat</h2>
+    <p>Lift, drag, leeway, heel, hull speed, waves and current are worked out from the boat’s own dimensions. That means the no-go zone is real, reefing helps, and a sloppy jibe has consequences.</p>
+    <p>Below is the game’s own physics. Turn the wind and see what each boat makes of it.</p>
+    <div class="ctl"><label>Boat<select id="b"></select></label><label>Wind <output id="wv"></output><input id="w" type="range" min="4" max="28" step="2" value="14"></label></div>
+    <p class="read" id="read" aria-live="polite"></p>
+    <p class="fine">Three ways to play it: Casual, where the crew trims for you; Standard, with simple sail controls; and Simulation, where every line is yours.</p>
+  </div>
+  <div class="polar"><svg id="pol" viewBox="-300 -300 600 600" role="img" aria-label="Polar diagram of boat speed against wind angle"></svg></div>
+</section>
+
+<section class="career">
+  <img class="bg" src="assets/golden-dock.jpg" alt="A captain steering toward a dock where guests are waiting at sunset" loading="lazy">
+  <div class="txt">
+    <h2>Run the charter</h2>
+    <p>You start with a 1986 Osprey 28, a small loan and an empty calendar. Take bookings, stock the boat, read the forecast and look after the people on board.</p>
+    <div class="ticket">
+      <div><b>Family passage to Catalina</b><strong>$845</strong></div>
+      <p>Newport Beach to Avalon. Saturday, 9:00 AM. Arrive by 3:30 PM.</p>
+      <p>Four guests: one wants a smooth ride, one wants to see the sights, one hopes to swim, one wants to learn to sail.</p>
+    </div>
+    <p>Being on time matters. So do comfort, safety and telling people what’s going on. Call off a trip because a gale is coming and your guests will thank you for it.</p>
+  </div>
+</section>
+
+<section class="fleet">
+  <h2>Eight boats, eight personalities</h2>
+  <div class="boats" id="fleet"></div>
+</section>
+
+<section class="weather">
+  <img class="bg" src="assets/shot-storm.jpg" alt="In-game view of a yacht in heavy weather" loading="lazy">
+  <div class="txt">
+    <h2>The weather has the last word</h2>
+    <p>Sea breezes fill in after lunch. Fog sits on the coast in the morning. Fronts come through with rain, thunder and big seas. The forecast is honest, but less sure the further out you look.</p>
+    <p>Want today’s real conditions? Turn on live weather and sail in whatever it’s doing out there right now.</p>
+  </div>
+</section>
+
+<section class="more">
+  <figure><img src="assets/shot-helm.jpg" alt="In-game view from the helm at golden hour" loading="lazy"><figcaption>In-game: at the helm</figcaption></figure>
+  <figure><img src="assets/shot-chart.jpg" alt="In-game nautical chart with a plotted route" loading="lazy"><figcaption>In-game: plan a route on the chart</figcaption></figure>
+  <figure><img src="assets/shot-virgins.jpg" alt="In-game view of a catamaran in turquoise water" loading="lazy"><figcaption>In-game: the Virgin Islands</figcaption></figure>
+  <figure><img src="assets/shot-night.jpg" alt="In-game view of a harbor town at night" loading="lazy"><figcaption>In-game: Avalon after dark</figcaption></figure>
+</section>
+
+<section class="end">
+  <img src="assets/logo-white.png" alt="Open Waters">
+  <p class="btns"><a class="btn go" href="play/">Play Open Waters</a></p>
+  <p class="fine">Best on a computer with a recent version of Chrome, Edge or Safari. It also runs on newer phones and tablets with simpler graphics.</p>
+</section>
+</main>
+
+<footer>
+  <img src="assets/tinymana.webp" alt="Tiny Mana Studios" loading="lazy">
+  <p>Coastlines from GSHHG, depth contours from Natural Earth. Mountains, towns and harbors are modeled for the game. Not for real navigation.</p>
+</footer>
+
+<script type="module">
+import { polar } from './play/src/physics.js';
+import { BOATS } from './play/src/boats.js';
+{
+  const $ = i => document.getElementById(i), S = $('pol'), R = 262; let id = 'solace40', ang = 60, tws = 14, drag = false;
+  $('b').innerHTML = BOATS.map(b => `<option value="${b.id}">${b.name}</option>`).join(''); $('b').value = id;
+  const pt = (a, r) => [Math.sin(a * Math.PI / 180) * r, -Math.cos(a * Math.PI / 180) * r], curve = (s, w) => { const v = []; for (let a = 0; a <= 180; a += 10) v.push(a < 25 ? 0 : polar(s, w, a)); return v; };
+  const smooth = (v, a) => { const i = Math.min(17, Math.floor(a / 10)), f = a / 10 - i; return v[i] * (1 - f) + v[i + 1] * f; };
+  const point = a => a < 38 ? 'No-go zone. Too close to the wind, so the sails just flap.' : a < 62 ? 'Close hauled. Sails pulled in tight, leaning over, working upwind.' : a < 80 ? 'Close reach. Fast and lively.' : a < 105 ? 'Beam reach. Wind square across the boat, often the fastest way to go.' : a < 155 ? 'Broad reach. Wind over your shoulder, sails well out, an easy ride.' : 'Running. Straight downwind and slower than it feels. Mind the jibe.';
+  function draw() {
+    const s = BOATS.find(b => b.id === id), v = curve(s, tws), max = 14, k = R / max, now = smooth(v, ang); let h = ''; for (const r of [4, 8, 12]) h += `<circle r="${r * k}" fill="none" stroke="#9fb6c6" stroke-opacity=".5"/><text x="4" y="${r * k - 5}" class="t">${r} kn</text>`; for (let a = 0; a < 360; a += 30) { const [x, y] = pt(a, R); h += `<line x2="${x}" y2="${y}" stroke="#9fb6c6" stroke-opacity=".28"/>`; }
+    const [nx, ny] = pt(38, R + 8); h += `<path d="M0 0L${-nx} ${ny}A${R + 8} ${R + 8} 0 0 1 ${nx} ${ny}Z" fill="#d9531e" fill-opacity=".13"/><text y="${-R * .72}" text-anchor="middle" class="t n">No-go zone</text>`;
+    const P = []; for (let a = 26; a <= 180; a += 3) P.push(pt(a, smooth(v, a) * k)); const L = P.map(p => p.map(q => q.toFixed(1)).join(' ')), M = P.slice().reverse().map(p => [-p[0], p[1]].map(q => q.toFixed(1)).join(' ')); h += `<path d="M0 0L${L.join('L')}L${M.join('L')}Z" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const [bx, by] = pt(ang, now * k), boom = Math.max(6, Math.min(82, ang - 18)); h += `<line x2="${bx}" y2="${by}" stroke="#ffb27a" stroke-width="2"/><g transform="translate(${bx} ${by}) rotate(${ang})"><path d="M0-34C11-14 12 10 8 28H-8C-12 10-11-14 0-34Z" fill="#fff" stroke="#0a2036" stroke-width="2"/><line y1="-8" x2="${Math.sin(boom * Math.PI / 180) * 32}" y2="${-8 + Math.cos(boom * Math.PI / 180) * 32}" stroke="#d9531e" stroke-width="4" stroke-linecap="round"/></g><path d="M0-298l9 20h-18z" fill="#ffb27a"/><text y="-262" x="16" class="t">Wind</text>`;
+    S.innerHTML = h; $('wv').textContent = tws + ' knots'; $('read').innerHTML = `<b>${now.toFixed(1)} kn</b> at ${Math.round(ang)}° to the wind. ${point(ang)}`;
+  }
+  const mv = e => { const r = S.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; ang = Math.max(2, Math.min(180, Math.abs(Math.atan2(x, -y) * 180 / Math.PI))); draw(); };
+  S.addEventListener('pointerdown', e => { drag = true; S.setPointerCapture(e.pointerId); mv(e); }); S.addEventListener('pointermove', e => drag && mv(e)); S.addEventListener('pointerup', () => drag = false); S.addEventListener('pointercancel', () => drag = false); $('b').onchange = e => { id = e.target.value; draw(); }; $('w').oninput = e => { tws = +e.target.value; draw(); }; draw();
+  $('fleet').innerHTML = BOATS.map(b => `<article><img src="assets/boat-${b.id}.jpg" alt="${b.name} under sail, in-game" loading="lazy"><h3>${b.name}</h3><p class="cls">${b.cls}, ${b.loa.toFixed(1)} m, ${b.cap} guests</p><p>${b.text}</p></article>`).join('');
+}
+</script>
+</body>
+</html>

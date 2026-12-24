@@ -22,7 +22,7 @@ export const weather = {
     const month = new Date(t).getUTCMonth() + .5, c = this.climate(lat, lon, month), h = (((t / 3600e3 + lon / 15) % 24) + 24) % 24;
     const d = t / DAY, sx = lat * .35, sy = lon * .28, sd = this.seed;
     const n = (f, k) => noise1(d * f + sx * 1.7 + sy, sd + k), m = (f, k) => noise1(d * f + sx + sy * .8, sd + k);
-    let speed = c.wind * (.78 + .34 * n(.42, 1) + .16 * n(1.7, 2)), breeze = Math.exp(-(((h - 15.2) / 3.6) ** 2)) - .55 * Math.exp(-(((h - 6) / 3.4) ** 2));
+    let speed = c.wind * (.93 + .34 * n(.42, 1) + .16 * n(1.7, 2)), breeze = Math.exp(-(((h - 15.2) / 3.6) ** 2)) - .55 * Math.exp(-(((h - 6) / 3.4) ** 2));
     speed += c.seabreeze * breeze; let dir = c.dir + m(.31, 3) * c.var * 5.5 + n(1.3, 4) * 14 - (1 - Math.exp(-(((h - 14) / 6) ** 2))) * c.seabreeze * 3;
     const sraw = (n(.23, 5) + n(.6, 6) * .5) / 1.5, th = .62 - c.storm * 1.9; const storm = smooth(th, th + .32, sraw);
     speed += storm * (15 + 8 * (n(3, 7) + 1)); dir += storm * 55 * n(.8, 8);
