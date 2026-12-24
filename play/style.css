@@ -71,3 +71,6 @@ nav.tabs{display:flex;gap:2px;margin:16px -4px 18px;border-bottom:1px solid var(
 .quote{font:400 22px/1.35 Marcellus,Georgia,serif}
 @media(max-width:760px){#chart{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}#chartside{max-height:44vh}.two{grid-template-columns:1fr}.keys{grid-template-columns:auto 1fr}#strip span{font-size:12px}#rose svg{width:92px;height:92px}#trim{display:none}#strip{gap:13px;left:auto;right:12px;transform:none}#strip .opt{display:none}#goal{max-width:62vw}.sheet-panel.small{left:8px;bottom:8px;width:calc(100vw - 16px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#title .mark{display:none}
+@media(max-width:820px) and (orientation:portrait){#title{background:#0a2036}#title .art{inset:104px 0 0;background:url(../assets/key-phone.jpg) 50% 0/100% auto no-repeat}#title .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a2036 0,rgba(10,32,54,0) 110px,rgba(10,32,54,0) calc(103vw*.55),#0a2036 calc(103vw*.98))}#title .mark{display:block;position:absolute;z-index:2;left:0;right:0;top:34px;width:min(78%,420px);height:auto;margin:auto}}

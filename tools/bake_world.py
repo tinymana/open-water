@@ -8,6 +8,7 @@ Mountain shapes on region tiles are modelled from surveyed summit positions/heig
 import sys,json,os,numpy as np,cv2
 from PIL import Image,ImageDraw
 from collections import deque
+from skimage.graph import MCP_Geometric
 GEO=sys.argv[1]; OUT=sys.argv[2]; os.makedirs(OUT,exist_ok=True)
 D=GEO+'/mpl_toolkits/basemap_data/'
 meta=[l.split() for l in open(D+'gshhsmeta_f.dat')]
@@ -145,6 +146,28 @@ def bake_region(R):
         brg=float(np.degrees(np.arctan2(gx,-gy))%360)
         q_=dict(id=p[0].lower().replace(' ','-').replace('.',''),name=p[0],lat=round(float(lat[cy,cx]),6),lon=round(float(lon[cy,cx]),6),shore=round(brg,1),off=round(float(-sd1[cy,cx])),depth=round(float(-Z[cy,cx]),1),region=R['id'],size=p[3],info=p[4])
         print('  ',q_['name'],q_['off'],'m off, moved',round(float(r2[cy,cx]*mp)),'m, depth',q_['depth'],'shore',brg); ports.append(q_)
+    # a dredged entrance channel from every berth to deep open water; its points are the pilot's first waypoints
+    deep=((Z<-10)&(sd1<-420)).astype('u1'); nl,lab=cv2.connectedComponents(deep,connectivity=4); main=np.argmax(np.bincount(lab[lab>0])); deep=lab==main
+    for q_ in ports:
+        cx=(q_['lon']-BB[0])/(BB[2]-BB[0])*w1; cy=(BB[3]-q_['lat'])/(BB[3]-BB[1])*h1; a=np.radians(q_['shore']+180); c0=(int(round(cy)),int(round(cx)))
+        best=None
+        for da in(0,-20,20,-40,40,-60,60):
+            b_=a+np.radians(da); x1=cx+np.sin(b_)*330/mp; y1=cy-np.cos(b_)*330/mp; o=-sd1[int(round(y1)),int(round(x1))]-abs(da)*1.5
+            if best is None or o>best[0]: best=(o,int(round(y1)),int(round(x1)))
+        R_=330; ya,yb=max(0,c0[0]-R_),min(h1,c0[0]+R_+1); xa,xb=max(0,c0[1]-R_),min(w1,c0[1]+R_+1)
+        sw=-sd1[ya:yb,xa:xb]; zw=-Z[ya:yb,xa:xb]
+        cost=np.where(sw<50,-1,1+3.5*np.clip((10-zw)/10,0,1)+4*np.clip((230-sw)/180,0,1)); st=(best[1]-ya,best[2]-xa); cost[st]=max(cost[st],1)
+        g=MCP_Geometric(cost); cum,_=g.find_costs([st]); cum=np.where(deep[ya:yb,xa:xb]&(cost>0),cum,np.inf); e_=np.unravel_index(np.argmin(cum),cum.shape)
+        if not np.isfinite(cum[e_]): print('   NO CHANNEL',q_['name']); q_['chan']=[]; continue
+        path=np.array(g.traceback(e_))+[ya,xa]
+        line=np.ones((yb-ya,xb-xa),'u1'); pts_=np.vstack([[c0],path])[:,::-1]-[xa,ya]; cv2.polylines(line,[pts_.astype('i4').reshape(-1,1,2)],False,0,1)
+        dl=cv2.distanceTransform(line,cv2.DIST_L2,5)*mp; want=np.minimum(np.clip((260-dl)/110,0,1)*9.5,np.maximum(sw-14,0)*.11)
+        Z[ya:yb,xa:xb]=np.where(sw>0,np.minimum(Z[ya:yb,xa:xb],-want),Z[ya:yb,xa:xb])
+        sm=path.astype('f8')
+        for _ in range(6): sm[1:-1]=(sm[:-2]+sm[1:-1]*2+sm[2:])/4
+        rd=cv2.approxPolyDP(sm[:,::-1].astype('f4').reshape(-1,1,2),1.1,False).reshape(-1,2)
+        q_['chan']=[[round(float(BB[3]-(y+.5)/h1*(BB[3]-BB[1])),5),round(float(BB[0]+(x+.5)/w1*(BB[2]-BB[0])),5)] for x,y in rd]
+        print('   channel',q_['name'],len(rd),'pts',round(len(path)*mp),'m, shoalest',round(float(min(-Z[int(y),int(x)] for y,x in path)),1))
     # flatten land behind ports for a town
     for q_ in ports:
         a=np.radians(q_['shore']); X=(lon-q_['lon'])*111320*cl-np.sin(a)*q_['off']*1.6; Y=(lat-q_['lat'])*111320-np.cos(a)*q_['off']*1.6

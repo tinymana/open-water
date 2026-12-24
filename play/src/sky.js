@@ -71,7 +71,7 @@ float cover(vec2 p){float n=texture(uNoise,p*.042).r*.66+texture(uNoise,p*.105+.
 float dens(vec3 q,float h,float lod,out float cv){vec2 p=q.xz+uOff;cv=cover(p);if(cv<=.001)return 0.;float top=mix(.22,1.,cv*cv);float hh=h/top;float prof=smoothstep(0.,.07,h)*(1.-clamp(hh*hh*hh,0.,1.));cv=smoothstep(0.,.55,cv);vec3 s=vec3(p.x,q.y*1.15,p.y);vec4 n3=textureLod(uN3,s*.23,lod);float b=remap(n3.r*.75+n3.g*.25,.18,.80);b=mix(b,textureLod(uN3,s*.47+.3,lod).g,.32);float sh=remap(b,1.-cv*prof*mix(.80,1.0,uStorm),1.)*min(1.,prof*1.6);if(sh<=0.)return 0.;vec3 d=textureLod(uN3,s*.93+vec3(0,uTime*.0006,0),lod).rgb;float er=mix(d.b,1.-d.b,clamp(h*4.,0.,1.));sh=remap(sh,er*.42*(1.-sh*.6),1.);return sh*mix(.6,1.25,h)*mix(1.,1.6,uStorm);}
 void main(){vec2 uv=uTile.xy+vUv*uTile.zw;float az=(uv.x-.5)*2.*PI_;float e=max(0.,(uv.y-.004)/.992);e=e*e*PI_*.5;vec3 d=vec3(cos(az)*cos(e),sin(e),sin(az)*cos(e));
 vec3 c0=vec3(0,R+.01,0);float b=dot(c0,d);float r0=R+uBase,r1=R+uTop;float cc=dot(c0,c0);float t0=-b+sqrt(b*b-cc+r0*r0),t1=-b+sqrt(b*b-cc+r1*r1);
-vec3 L=vec3(0);float T=1.,wd=0.,wt=0.;float mc=dot(d,uSun);float day=smoothstep(-.09,-.02,uSun.y);vec3 sl=uSunHigh+uMoonCol*.13;vec3 ldir=day>.01?uSun:uMoon;if(ldir.y<.02)ldir=normalize(vec3(ldir.x,.02,ldir.z));if(day<=.01)mc=dot(d,uMoon);
+vec3 L=vec3(0);float T=1.,wd=0.,wt=0.;float mc=dot(d,uSun);float day=smoothstep(-.09,-.02,uSun.y);vec3 sl=uSunHigh*smoothstep(-.12,-.03,uSun.y)+uMoonCol*.13;vec3 ldir=day>.01?uSun:uMoon;if(ldir.y<.02)ldir=normalize(vec3(ldir.x,.02,ldir.z));if(day<=.01)mc=dot(d,uMoon);
 if(t0<110.){float len=min(t1-t0,34.);float n=uSteps;float dt=max(.045+t0*.013,len/n*.55);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uFrame*5.588,vec2(.06711056,.00583715))));float t=t0+dt*j;float tE=t0+len;
 for(int i=0;i<128;i++){if(float(i)>=n||T<.012||t>tE)break;vec3 x=c0+d*t;float r=length(x);float h=(r-r0)/(uTop-uBase);vec3 q=vec3(x.x,r-R,x.z);float lod=clamp(log2(t*.06),0.,3.);float cv;float s=dens(q,clamp(h,0.,1.),lod,cv);
 if(s>.002){float od=0.;float ls=.06;vec3 y=q;for(int k=0;k<5;k++){y+=ldir*ls;float hh=(y.y-uBase)/(uTop-uBase);float cq;if(hh<1.&&hh>0.)od+=dens(y,hh,lod+.5,cq)*ls;ls*=1.75;}
@@ -147,7 +147,7 @@ export class Sky {
     }
     this.first = false; const L = this.lum || 5; const target = this.expo(L); this.exposure += (target - this.exposure) * (this.snapExp ? 1 : 1 - Math.exp(-dt * .9)); if (this.wbT) { this.wb = this.wb || [1, 1, 1]; for (let i = 0; i < 3; i++) this.wb[i] += (this.wbT[i] - this.wb[i]) * (this.snapExp ? 1 : 1 - Math.exp(-dt * .9)); } this.snapExp = false;
   }
-  expo(L) { return 1.16 / Math.pow(Math.max(L, .0035), .55); }
+  expo(L) { return 1.16 / Math.pow(Math.max(L, .0035), .55) * (1 - .36 * U.uNight.value); } // nights stay dark, so lamps and windows carry them
   // panorama ring: front shown as B, previous front as A, third buffer is written next
   cycleDone() {
     const R = this.r; this.pL.u.uX.value = this.pano[this.front].texture; this.pL.render(R, this.low);
