@@ -29,7 +29,7 @@ vec2 w=(vUv-.5)*uSize;vec2 f=uBoat.zw,s=vec2(-f.y,f.x);vec2 r=w-uBoat.xy;float x
 for(int k=0;k<2;k++){float yy=uCat>.5?(k==0?y-uDim.z:y+uDim.z):y;if(uCat<.5&&k==1)break;float hb=uDim.y*(x>-.1?sqrt(max(0.,1.-pow((x+.1)/.6,2.))):mix(.78,1.,(x+.5)/.4));if(abs(x)<.5){float in_=smoothstep(hb,hb-.35,abs(yy));float sp=uSpd;
 c.r=mix(c.r,mix(-.05,.17,smoothstep(.12,.46,x))*sp*sp*.055*(1.-.0),in_*min(1.,uDt*9.));float ed=smoothstep(.55,.0,abs(abs(yy)-hb-.12));float bow=smoothstep(.18,.44,x)*smoothstep(.52,.47,x);float n=texture(uP,vUv*7.).g*0.;c.b=max(c.b,ed*bow*clamp(sp*sp*.055-.05,0.,1.));c.b=max(c.b,ed*(1.-bow)*clamp(sp*.11-.08,0.,.55));}}
 // stern: turbulent trail laid along the path since last frame
-float t;float d=seg(w,uBoat2.xy,uBoat2.zw,t);float tr=smoothstep(uDim.y*.95,uDim.y*.2,uCat>.5?abs(d-uDim.z):d);c.b=max(c.b,tr*clamp(uSpd*.23-.12+uTurb*.8,0.,1.));c.a=max(c.a,tr*clamp(uSpd*.25+uTurb,0.,1.));
+float t;float d;if(uCat>.5){vec2 q=s*uDim.z;d=min(seg(w,uBoat2.xy+q,uBoat2.zw+q,t),seg(w,uBoat2.xy-q,uBoat2.zw-q,t));}else d=seg(w,uBoat2.xy,uBoat2.zw,t);float tr=smoothstep(uDim.y*.95,uDim.y*.2,d)*(.55+.45*smoothstep(-.7,-.5,-abs(t-.5)));c.b=max(c.b,tr*clamp(uSpd*.23-.12+uTurb*.8,0.,1.));c.a=max(c.a,tr*clamp(uSpd*.25+uTurb,0.,1.));
 o=clamp(c,vec4(-1.5,-6.,0.,0.),vec4(1.5,6.,1.,1.));}`;
 
 const WAVE_GLSL = /* glsl */`uniform vec4 uWA[${NW}],uWB[${NW}];uniform float uAtt;`;
@@ -61,8 +61,8 @@ if(uRain>.02){vec2 q=p*3.2;for(int k=0;k<2;k++){vec2 i=floor(q),f=fract(q)-.5;fl
 vec2 vh=normalize(V.xz+1e-5);float sv=dot(s,vh);float gz=1.-smoothstep(.02,.42,V.y);s-=vh*sv*(sv>0.?gz*.78:gz*.25);
 vec3 N=normalize(vec3(-s.x,1.,-s.y));{float nv=dot(N,V);float lim=.10;if(nv<lim)N=normalize(N+V*(lim*exp((nv-lim)/lim)-nv));}
 float grz=max(V.y,.02);float px=dist*.0011/grz;float lost=1.-exp(-px*px*.55-px*.22);float sig=mix(uMss*.085+.0007,uMss*mix(.7,1.25,gust),clamp(lost,0.,1.));float sg=sqrt(sig);
-float cv=max(dot(N,V),.012);float sF=sqrt(uMss*mix(.38,1.,clamp(lost,0.,1.)));float F=.02+.98*pow(1.-cv,5.*exp(-2.69*sF))/(1.+22.7*pow(sF,1.5));F=clamp(F,0.,1.);
-vec3 Rf=reflect(-V,N);Rf.y=abs(Rf.y)+sg*.42*(1.-abs(Rf.y));Rf=normalize(Rf);vec3 refl=skyRefl(Rf,clamp(log2(4.+sg*50.),0.,5.));
+vec3 Ns=normalize(vec3(-s.x*.72,1.,-s.y*.72));{float nv=dot(Ns,V);if(nv<.10)Ns=normalize(Ns+V*(.10*exp((nv-.10)/.10)-nv));}float cv=max(dot(N,V)*.4+dot(Ns,V)*.6,.012);float sF=sqrt(uMss*mix(.38,1.,clamp(lost,0.,1.)));float F=.02+.98*pow(1.-cv,5.*exp(-2.69*sF))/(1.+22.7*pow(sF,1.5));F=clamp(F,0.,1.);
+vec3 Rf=reflect(-V,normalize(N*.35+Ns*.65));Rf.y=abs(Rf.y)+sg*.42*(1.-abs(Rf.y));Rf=normalize(Rf);vec3 refl=skyRefl(Rf,clamp(log2(5.+sg*56.),0.,5.));
 if(uReflOn>.5){vec2 uv=gl_FragCoord.xy/uRes;uv.x=1.-uv.x;vec2 off=vec2(dot(s,normalize(vec2(V.z,-V.x))),-length(s)*.55)*vec2(.13,.16)*mix(1.,.45,far);vec4 pr=vec4(0);pr+=texture(uRefl,uv+off);pr+=texture(uRefl,uv+off*1.6+vec2(0,-.012*sg*10.));pr+=texture(uRefl,uv+off*.5+vec2(0,.004));pr/=3.;float k=smoothstep(1.4,.25,uWaveH*.45)*.95+.05;refl=mix(refl,pr.rgb/max(pr.a,.001),pr.a*k);}
 float cs=cloudShadow(p);vec3 sun=uSunCol*cs;
 // sun and moon glitter
@@ -148,7 +148,7 @@ export class Ocean {
       const f = this.pFFT.u; for (let ax = 0; ax < 2; ax++) for (let s = 2; s <= N; s *= 2) { f.uA.value = this.ping[a].textures[0]; f.uB.value = this.ping[a].textures[1]; f.uS.value = s; f.uH.value = ax === 0; const last = ax === 1 && s === N; this.pFFT.render(R, last ? c.out : this.ping[1 - a]); a = 1 - a; }
     }
     // foam accumulation
-    const kn = o.wind / KN; const fu = this.pFoam.u; fu.uP.value = this.foam[0].texture; fu.uJ.value = this.casc[0].out.textures[1]; fu.uDt.value = Math.min(wdt, .1); fu.uBias.value = clamp(.60 + (kn - 14) * .010, .45, .92); this.pFoam.render(R, this.foam[1]); this.foam.reverse(); this.u.uF0.value = this.foam[0].texture; this.u.uFoamAmt.value = clamp((kn - 8.5) / 9, 0, 1.25) * lerp(.35, 1, o.shelter);
+    const kn = o.wind / KN; const fu = this.pFoam.u; fu.uP.value = this.foam[0].texture; fu.uJ.value = this.casc[0].out.textures[1]; fu.uDt.value = Math.min(wdt, .1); fu.uBias.value = clamp(.62 + (kn - 14) * .014, .45, .95); this.pFoam.render(R, this.foam[1]); this.foam.reverse(); this.u.uF0.value = this.foam[0].texture; this.u.uFoamAmt.value = clamp((kn - 8.5) / 9, 0, 1.25) * lerp(.35, 1, o.shelter);
     // wake
     const b = o.boat; if (b) {
       const s = b.spec, w = this.pWake.u, cell = this.wkSize / 512; const f = 20; const wx = Math.round((b.x - b.hx * f) / cell) * cell, wz = Math.round((b.z - b.hz * f) / cell) * cell; const ox = this.wkC.x, oz = this.wkC.y; const st = { x: b.x - b.hx * s.lwl * .47, y: b.z - b.hz * s.lwl * .47 };

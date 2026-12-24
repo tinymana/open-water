@@ -9,7 +9,7 @@ export const waves = {
     const c = this.c[i], j = this.n++; let L, dir;
     if (i < NSWELL) { const T = clamp(this.period, 6, 16) * (1 + (i - 2) * .075 + (hash(j) - .5) * .04); L = G * T * T / 6.2832; dir = this.swellDir + (hash(j + 7) - .5) * 26; c.sw = 1; }
     else {
-      const U = Math.max(3, this.wind), Lp = clamp(2 * Math.PI * U * U / (G * .76), 16, 170), f = (i - NSWELL + .5 + (hash(j) - .5) * .7) / (NW - NSWELL); L = Math.max(11, Lp * Math.exp(lerp(.45, -1.75, f)));
+      const U = Math.max(3, this.wind), Lp = clamp(.52 * 2 * Math.PI * U * U / (G * .76), 15, 125), f = (i - NSWELL + .5 + (hash(j) - .5) * .7) / (NW - NSWELL); L = Math.max(11, Lp * Math.exp(lerp(.45, -1.75, f)));
       const r = hash(j + 13) * 2 - 1; dir = this.windDir + Math.sign(r) * Math.abs(r) ** 1.5 * lerp(38, 72, f); c.sw = 0; c.f = f;
     }
     const to = (dir + 180) * RAD; c.l = L; c.k = 2 * Math.PI / L; c.dir = dir; c.kx = Math.sin(to) * c.k; c.kz = -Math.cos(to) * c.k; c.w = Math.sqrt(G * c.k); c.a = 0; c.dead = false; c.wd = c.sw ? this.swellDir : this.windDir; c.ref = c.sw ? this.period : this.wind;
@@ -22,7 +22,7 @@ export const waves = {
       const c = this.c[i]; if (c.dead) this.spawn(i);
       const stale = c.sw ? Math.abs(wrap180(c.wd - this.swellDir)) > 22 || Math.abs(c.ref - this.period) > 2.5 : Math.abs(wrap180(c.wd - this.windDir)) > 20 || Math.abs(c.ref - this.wind) > Math.max(1.6, this.wind * .22);
       let ta = c.sw ? this.swell / 2 / 1.55 * [.55, .8, 1, .75, .5][i] * .62 * this.shelter : (this.hs / 4) * Math.SQRT2 * wsum[i] / Math.sqrt(tot);
-      ta = Math.min(ta, .055 * c.l); if (stale) ta = 0; const k = 1 - Math.exp(-dt / (stale ? 2.2 : 3.5)); c.a += (ta - c.a) * k; if (stale && c.a < .004) c.dead = true;
+      ta = Math.min(ta, .02 * c.l); if (stale) ta = 0; const k = 1 - Math.exp(-dt / (stale ? 2.2 : 3.5)); c.a += (ta - c.a) * k; if (stale && c.a < .004) c.dead = true;
       c.ph = (c.ph + c.w * dt) % (2 * Math.PI); m += c.a;
       const o = i * 4; this.dataA[o] = c.kx; this.dataA[o + 1] = c.kz; this.dataA[o + 2] = c.k; this.dataA[o + 3] = c.a; this.dataB[o] = c.ph; this.dataB[o + 1] = clamp(.8 / Math.max(.4, NW * c.k * c.a), 0, 1.0); this.dataB[o + 2] = c.l; this.dataB[o + 3] = 0;
     }

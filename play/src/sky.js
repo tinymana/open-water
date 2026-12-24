@@ -28,7 +28,7 @@ vec2 skyUV(vec3 d){vec2 h=normalize(d.xz+1e-6),s=normalize(uSun.xz+1e-6);float a
 vec3 nightSky(vec3 d){return (vec3(.0016,.0026,.0052)*(1.+1.5*exp(-max(d.y,0.)*5.))+uMoonCol*.02*(vec3(.35,.55,1.)*(.7+.5*exp(-max(d.y,0.)*4.))+pow(max(dot(d,uMoon),0.),24.)*.8));}
 vec3 clearSky(vec3 d){return texture2D(uSkyLUT,skyUV(d)).rgb+nightSky(d);}
 vec3 skyRefl(vec3 d,float lod){d.y=max(d.y,.004);vec4 c=texture2DLodEXT(uPanoLow,panoUV(d),lod);return clearSky(d)*c.a+c.rgb+uFlash*.6*(1.-c.a);}
-vec3 fogCol(vec3 d){d.y=max(d.y,.0)+.018;d=normalize(d);vec3 c=clearSky(d);vec3 g=uAmb*.3183;float k=clamp(uCov*1.15-.35,0.,1.);c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*.35+g*.5,k*.8);return mix(c,g*.95,clamp(uFog*1.2,0.,1.))+uFlash*.12;}
+vec3 fogCol(vec3 d){d.y=max(d.y,.0)+.018;d=normalize(d);vec3 c=clearSky(d);vec3 g=uAmb*.3183;float k=smoothstep(.5,.9,uCov);c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*vec3(.10,.105,.115)+g*vec3(.62,.66,.68),k*.94);return mix(c,g*.95,clamp(uFog*1.2,0.,1.))+uFlash*.12;}
 float aerial(float dist,float y){float hz=.0000105*uHaze;return exp(-dist*(hz*exp(-max(y,0.)*.00045)+uFog*uFog*.0085));}
 vec3 airT(float dist,float y){float k=exp(-max(y,0.)*.00035);return exp(-dist*(vec3(5.8,13.5,33.1)*.0000011*k+.0000082*uHaze*exp(-max(y,0.)*.0006)+uFog*uFog*.0085));}
 vec3 applyAir(vec3 c,vec3 wp,vec3 cp){vec3 v=wp-cp;float d=length(v);vec3 T=airT(d,(wp.y+cp.y)*.5);return c*T+fogCol(v/max(d,.001))*(1.-T);}
@@ -78,9 +78,9 @@ if(s>.002){float od=0.;float ls=.06;vec3 y=q;for(int k=0;k<5;k++){y+=ldir*ls;flo
 float ex=s*19.;float od2=od*22.;float ph=mix(hg(mc,.8),hg(mc,-.18),.42);float lt=exp(-od2)*ph*1.+exp(-od2*.34)*.62*mix(hg(mc,.45),.0796,.6)+exp(-od2*.10)*.20*.0796;float pw=1.-.72*exp(-ex*.16)*clamp(.5-.5*mc,0.,1.);vec3 am=uAmb*(.3183)*mix(.16,.95,clamp(h*1.2,0.,1.))*mix(1.,.45,uStorm);vec3 S=(sl*lt*3.9*pw+am*.92)+uFlash*2.*(1.-h);float st=exp(-ex*dt*.5);vec3 li=S*(1.-st);L+=T*li;wd+=t*T*(1.-st);wt+=T*(1.-st);T*=st;}
 t+=s>.002?dt*.5:cv>.001?dt*.7:dt*1.9;}}
 // aerial perspective on the clouds
-if(wt>0.){float dd=wd/wt*1000.;vec3 A=airT(dd*.8,900.);float a=1.-T;L=L*A+clearSky(normalize(vec3(d.x,max(d.y,.01),d.z)))*(1.-A)*a;}
+if(wt>0.){float dd=wd/wt*1000.;float ov=smoothstep(.55,.9,uCov);vec3 A=exp(-dd*.8*(vec3(5.8,13.5,33.1)*.0000008+.0000060*uHaze));float a=1.-T;vec3 cs0=clearSky(normalize(vec3(d.x,max(d.y,.01),d.z)));vec3 gy=vec3(dot(cs0,vec3(.3,.5,.2)))*vec3(.92,.97,1.05);L=L*A+mix(cs0,gy*mix(.42,.20,uStorm),ov)*(1.-A)*a;L*=mix(1.,.62,uStorm*ov);}
 // high cirrus
-{float tc=-b+sqrt(b*b-cc+(R+8.2)*(R+8.2));if(tc<190.&&T>.02){vec2 p=(c0+d*tc).xz+uOff*1.6;vec2 w=vec2(p.x*.86+p.y*.5,-p.x*.5+p.y*.86);w.x*=.33;float n=texture(uNoise,w*.016).r*.6+texture(uNoise,w*.058+.2).g*.28+texture(uNoise,w*.17).a*.12;float m=texture(uNoise,p*.0045+.6).r;float a=smoothstep(.52,.86,n+(m-.5)*.7+uCir.x*.12)*uCir.y;a*=exp(-tc*.011);vec3 cs=(sl*(hg(mc,.72)*.9+.07)+uAmb*.32);vec3 A=airT(tc*620.,4000.);cs=cs*A+clearSky(normalize(vec3(d.x,max(d.y,.02),d.z)))*(1.-A);L+=T*a*cs;T*=1.-a*.82;}}
+{float tc=-b+sqrt(b*b-cc+(R+8.2)*(R+8.2));if(tc<190.&&T>.02){vec2 p=(c0+d*tc).xz+uOff*1.6;vec2 w=vec2(p.x*.86+p.y*.5,-p.x*.5+p.y*.86);w.x*=.33;float n=texture(uNoise,w*.016).r*.6+texture(uNoise,w*.058+.2).g*.28+texture(uNoise,w*.17).a*.12;float m=texture(uNoise,p*.0045+.6).r;float a=smoothstep(.52,.86,n+(m-.5)*.7+uCir.x*.12)*uCir.y;a*=exp(-tc*.011);vec3 cs=(sl*(hg(mc,.72)*.9+.07)+uAmb*.32);vec3 A=exp(-tc*620.*(vec3(5.8,13.5,33.1)*.0000005+.0000020*uHaze));cs=cs*A+clearSky(normalize(vec3(d.x,max(d.y,.02),d.z)))*(1.-A);L+=T*a*cs;T*=1.-a*.82;}}
 vec4 cur=vec4(L,T);if(uHist<1.){float tm=-b+sqrt(b*b-cc+(R+(uBase+uTop)*.42)*(R+(uBase+uTop)*.42));vec3 q=c0+d*min(tm,60.);vec3 pd=normalize(vec3(q.x+uDrift.x,q.y-R,q.z+uDrift.y));vec4 h=texture(uPrev,panoUV(vec3(pd.x,max(pd.y,.0),pd.z)));cur=mix(h,cur,uHist);}o=cur;}`;
 
 const DOME_V = /* glsl */`out vec3 vD;void main(){vD=(modelMatrix*vec4(position,0.)).xyz;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*vD,1.);gl_Position=p;}`;

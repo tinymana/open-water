@@ -46,7 +46,7 @@ export const weather = {
     return { speed: w.speed * KN * (1 + g * a * 1.1), dir: w.dir + noise2(sec / 23 + x / 400, z / 400, 7) * 7 * (g * 4) };
   },
   /** combined sea height estimate, metres */
-  sea(w, fetch = 1) { const U = w.speed * KN; return Math.min(9, .0232 * U * U) * lerp(.12, 1, fetch); },
+  sea(w, fetch = 1) { const U = w.speed * KN; return Math.min(9, .0205 * U * U) * lerp(.12, 1, fetch); },
   current(t, lat, lon) { // tidal ellipse plus a gentle drift, m/s
     const p = t / (12.42 * 3600e3) * 2 * Math.PI + lon * RAD * 2, a = .13 + .1 * (noise2(lat * 6, lon * 6, 3) + 1), b = (noise2(lat * 2, lon * 2, 4)) * 180;
     const al = Math.cos(p) * a, dr = .06 * noise2(lat * .7, lon * .7, 8); return { n: Math.cos(b * RAD) * al + dr, e: Math.sin(b * RAD) * al - dr * .6 };

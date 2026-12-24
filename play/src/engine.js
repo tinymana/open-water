@@ -42,7 +42,7 @@ export class Engine {
     const r = this.r, b = S.phys, w = S.w; this.sec += dt; U.uTime.value = this.sec; r.info.reset(); this.size();
     if (Math.abs(toX(S.lon)) > 5000 || Math.abs(toZ(S.lat)) > 5000) origin.set(S.lat, S.lon);
     const bi = biomeAt(S.lat, S.lon); this.terrain.setBiome(bi); const x = toX(S.lon), z = toZ(S.lat), h = b.heading * RAD, fx = Math.sin(h), fz = -Math.cos(h), sx = Math.cos(h), sz = Math.sin(h);
-    const wdt = dt * Math.min(S.warp || 1, 2.2); const hs = clamp(.0232 * (w.speed * KN) ** 2, .02, 9) * lerp(.10, 1, S.shelter);
+    const wdt = dt * Math.min(S.warp || 1, 2.2); const hs = clamp(.0205 * (w.speed * KN) ** 2, .02, 9) * lerp(.10, 1, S.shelter);
     waves.update(wdt, { hs, swell: w.swell * lerp(.16, 1, S.swellShelter ?? S.shelter), wind: w.speed * KN * lerp(.5, 1, S.shelter), windDir: w.dir, swellDir: w.swellDir, period: w.period || 9 }); if (this.jumped) { waves.snap(); }
     const dep = Math.max(.5, -world.raw(S.lat, S.lon)), att = clamp(dep * .32 + .04); const L = b.spec.lwl * .36, B = b.spec.beam * .34, s = this._s || (this._s = [{}, {}, {}, {}, {}]);
     waves.sample(x + fx * L, z + fz * L, s[0], att); waves.sample(x - fx * L, z - fz * L, s[1], att); waves.sample(x + sx * B, z + sz * B, s[2], att); waves.sample(x - sx * B, z - sz * B, s[3], att); waves.sample(x, z, s[4], att);
