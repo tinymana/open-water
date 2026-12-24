@@ -43,7 +43,7 @@ float k0=1.-smoothstep(.5,3.2,sp);if(k0>0.){vec4 d=textureLod(uD0,p/uL0,clamp(lo
 vec3 w=vec3(p.x,0,p.y)+D;vW=w;vS=S;vFold=J;vH=D.y;vDist=r;vDepth=dep;vL0=k0;vec2 c2=w.xz-uCam;w.y-=dot(c2,c2)/12742000.;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
 const FRAG = ATM + /* glsl */`
 in vec3 vW;in vec2 vS;in float vFold,vH,vDist,vDepth,vL0;out vec4 o;
-uniform sampler2D uS0,uS1,uF0,uWake,uRefl,uDepA,uDepB;uniform vec4 uDepAR,uDepBR,uWakeR,uHull,uHullD;uniform vec2 uRes,uCam;uniform sampler2D uHullT;uniform float uL0,uL1,uMss,uWind,uReflOn,uTrop,uRain,uWaveH,uFoamAmt,uHullY,uChop0;uniform mat4 uHullI;
+uniform sampler2D uS0,uS1,uF0,uWake,uRefl,uDepA,uDepB;uniform vec4 uDepAR,uDepBR,uWakeR,uHull,uHullD;uniform vec2 uRes,uCam,uWd;uniform sampler2D uHullT;uniform float uL0,uL1,uMss,uWind,uReflOn,uTrop,uRain,uWaveH,uFoamAmt,uHullY,uChop0;uniform mat4 uHullI;
 float n2(vec2 p){return texture(uNoise,p).r;}
 float dmap(vec2 p){vec2 a=(p-uDepAR.xy)/uDepAR.z,b=(p-uDepBR.xy)/uDepBR.z;float d=60.;if(all(greaterThan(b,vec2(.002)))&&all(lessThan(b,vec2(.998))))d=texture(uDepB,b).r;if(all(greaterThan(a,vec2(.004)))&&all(lessThan(a,vec2(.996)))){vec2 e=min(a,1.-a);d=mix(d,texture(uDepA,a).r,smoothstep(.0,.06,min(e.x,e.y)));}return d;}
 void main(){vec3 cp=cameraPosition;vec3 V=cp-vW;float dist=length(V);V/=dist;vec2 p=vW.xz;
@@ -76,10 +76,10 @@ vec3 bA=mix(vec3(.34,.31,.23),vec3(.66,.62,.50),uTrop)*(.75+.5*sand);bA*=1.-.18*
 float ca=0.;if(d<9.){vec2 q=bp*.21;float t=uTime*.035;float c1=texture(uNoise,q+t).b,c3=texture(uNoise,q*1.31-t*1.2+.5).b;ca=pow(min(c1,c3),3.)*2.6*exp(-d*.22)*cs*smoothstep(.1,.4,uSun.y);}
 vec3 tr=exp(-Kd*path);vec3 bot=bA*.3183*(Ed+uSunCol*ca*max(uSun.y,0.)*1.4);body=bot*tr+body*(1.-tr*.92);}
 // foam
-float fo=0.;float fn=texture(uNoise,p*.19+vec2(uTime*.004,0)).b*.30+texture(uNoise,p*.71).b*.30+texture(uNoise,p*.37+.2).a*.45-.02;float fbig=texture(uNoise,p*.0137).r;
+float fo=0.;vec2 pw=vec2(dot(p,uWd),dot(p,vec2(-uWd.y,uWd.x)));vec2 ps=pw*vec2(.62,1.25);float fn=texture(uNoise,ps*.23+vec2(uTime*.004,0)).a*.40+texture(uNoise,ps*.61+.2).a*.30+texture(uNoise,p*1.31).b*.18+texture(uNoise,p*.47).b*.12;float fbig=texture(uNoise,p*.0137).r;
 float f0=texture(uF0,p/uL0).r*mix(1.,.0,smoothstep(500.,1500.,dist));float crest=smoothstep(.62,.18,vFold)*vL0;float cap=f0*smoothstep(.38,.70,fbig+vH*.22/(uWaveH*.3+.3))+crest*.5;cap*=uFoamAmt;
 float farcap=smoothstep(500.,1300.,dist)*uFoamAmt*smoothstep(.735-.05*uFoamAmt,.80,texture(uNoise,p*.0062*vec2(1.,1.)+uTime*.003).g*.5+texture(uNoise,p*.021-uTime*.004).r*.5)*.5;
-fo=smoothstep(1.-clamp(cap,0.,1.),1.45-clamp(cap,0.,1.)*.75,fn+.32)*clamp(cap*2.2,0.,1.)+farcap;
+fo=smoothstep(1.02-clamp(cap,0.,1.)*.95,1.5-clamp(cap,0.,1.)*.85,fn+.38)*clamp(cap*1.8,0.,1.)*(.6+.5*texture(uNoise,p*2.1).a)+farcap;
 float wf=clamp(wk.b,0.,1.);float wfn=texture(uNoise,p*.41+vec2(0,uTime*.006)).b*.22+texture(uNoise,p*1.27).b*.24+texture(uNoise,p*.53+vec2(uTime*.01,.3)).a*.34+texture(uNoise,p*.17+.7).a*.22;float wf2=wf*wf*.62+wf*.42;float wd=texture(uNoise,p*2.3).a*.5+texture(uNoise,p*3.9).b*.5;fo=max(fo,smoothstep(.98-wf2,1.5-wf2*.9,wfn+.42)*clamp(wf*2.6,0.,1.)*(.55+.6*wd));body+=vec3(.012,.05,.052)*Ed*clamp(wk.a*.5+wf*.9,0.,1.)*.75;
 if(dep<3.2){float t=uTime*.32;float ph=dep*2.1+t+n2(p*.012)*5.;float sw=pow(.5+.5*sin(ph*2.),5.)*smoothstep(3.,.9,dep);float edge=smoothstep(.75+.35*sin(t*2.+n2(p*.008)*9.),.05,dep-vH*.35);float sf=clamp(edge*.95+sw*.62*clamp(uWaveH*.9+.15,0.,1.),0.,1.);fo=max(fo,smoothstep(1.-sf,1.4-sf*.8,fn+.36)*clamp(sf*1.7,0.,1.));}
 fo=clamp(fo,0.,1.);vec3 fcol=vec3(.86,.9,.92)*.3183*(sun*(max(dot(normalize(N+vec3(0,.6,0)),uSun),0.)*.85+.1*step(0.,uSun.y))+uAmb*.95+uMoonCol*max(uMoon.y,0.));
@@ -108,7 +108,7 @@ export class Ocean {
     this.u = {
       ...U, uWA: { value: waves.dataA }, uWB: { value: waves.dataB }, uAtt: { value: 1 }, uD0: { value: this.casc[0].out.textures[0] }, uS0: { value: this.casc[0].out.textures[1] }, uS1: { value: this.casc[1].out.textures[1] }, uF0: { value: null }, uWake: { value: null }, uWakeR: { value: new THREE.Vector4() },
       uDepA: { value: this.depA.tex }, uDepB: { value: this.depB.tex }, uDepAR: { value: this.depA.r }, uDepBR: { value: this.depB.r }, uCam: { value: new THREE.Vector2() }, uL0: { value: CASC[0].L }, uL1: { value: CASC[1].L }, uSeg: { value: 6.2832 / A }, uChop0: { value: -1.15 },
-      uRefl: { value: null }, uReflOn: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uMss: { value: .02 }, uWind: { value: 5 }, uTrop: { value: 0 }, uRain: { value: 0 }, uWaveH: { value: .5 }, uFoamAmt: { value: 0 }, uHull: { value: new THREE.Vector4() }, uHullD: { value: new THREE.Vector4(10, 1.5, 0, .8) }, uHullI: { value: new THREE.Matrix4() }, uHullY: { value: 0 }, uHullT: { value: null }
+      uRefl: { value: null }, uReflOn: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uMss: { value: .02 }, uWind: { value: 5 }, uTrop: { value: 0 }, uRain: { value: 0 }, uWaveH: { value: .5 }, uFoamAmt: { value: 0 }, uHull: { value: new THREE.Vector4() }, uHullD: { value: new THREE.Vector4(10, 1.5, 0, .8) }, uHullI: { value: new THREE.Matrix4() }, uHullY: { value: 0 }, uHullT: { value: null }, uWd: { value: new THREE.Vector2(1, 0) }
     };
     this.mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG });
     this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; this.t = 0; this.wd = null;
@@ -159,6 +159,6 @@ export class Ocean {
       this.u.uHullI.value.copy(b.matInv); this.u.uHullD.value.set(s.loa, cat ? .68 : s.beam * .5, cat ? s.beam * .39 : 0, b.free || 1.1);
     }
     this.stepDepth(this.depA, o.camX, o.camZ, o.elev, 6); this.stepDepth(this.depB, o.camX, o.camZ, o.elev, 3);
-    this.u.uMss.value = (.003 + .00512 * u) * .62; this.u.uWaveH.value = waves.maxA * 1.1; this.u.uTrop.value = o.trop; this.u.uRain.value = o.rain;
+    this.u.uWd.value.set(-Math.sin(o.dir * RAD), Math.cos(o.dir * RAD)); this.u.uMss.value = (.003 + .00512 * u) * .62; this.u.uWaveH.value = waves.maxA * 1.1; this.u.uTrop.value = o.trop; this.u.uRain.value = o.rain;
   }
 }
